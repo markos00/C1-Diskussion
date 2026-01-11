@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C1 Diskussionstrainer - KI-gestützt</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #d97706;
+            --primary-dark: #b45309;
+            --secondary: #059669;
+            --bg-main: #fffbf5;
+            --bg-card: #ffffff;
+            --text-primary: #292524;
+            --text-secondary: #57534e;
+            --border: #e7e5e4;
+            --accent-1: #dc2626;
+            --accent-2: #7c3aed;
+            --accent-3: #0891b2;
+        }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            background: linear-gradient(135deg, #fffbf5 0%, #fef3c7 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .header h1 {
+            font-family: 'Merriweather', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 0 rgba(217, 119, 6, 0.1);
+        }
+
+        .header .ai-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            margin-top: 1rem;
+        }
+
+        .setup-screen, .discussion-screen {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            border: 2px solid var(--border);
+        }
+
+        .name-input-section {
+            max-width: 500px;
+            margin: 0 auto 3rem;
+            text-align: center;
+        }
+
+        .name-input-section h2 {
+            font-family: 'Merriweather', serif;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .name-input-section input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-family: 'Lexend', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .name-input-section input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.1);
+        }
+
+        .topic-selector {
+            margin-bottom: 2rem;
+        }
+
+        .topic-selector h2 {
+            font-family: 'Merriweather', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: var(--bg-main);
+            border-radius: 12px;
+        }
+
+        .topic-card {
+            padding: 1.2rem;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .topic-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 24px rgba(217, 119, 6, 0.15);
+        }
+
+        .topic-card.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary-dark);
+        }
+
+        .topic-number {
+            font-size: 0.85rem;
+            font-weight: 600;
+            opacity: 0.7;
+            margin-bottom: 0.3rem;
+        }
+
+        .topic-title {
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Lexend', sans-serif;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(217, 119, 6, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .start-btn-container {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .discussion-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .discussion-header h2 {
+            font-family: 'Merriweather', serif;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .participants {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .participant {
+            padding: 1.5rem;
+            background: var(--bg-main);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .participant.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+            box-shadow: 0 8px 24px rgba(217, 119, 6, 0.2);
+            transform: scale(1.02);
+        }
+
+        .participant.user {
+            border-color: var(--secondary);
+        }
+
+        .participant.user.active {
+            border-color: var(--secondary);
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            box-shadow: 0 8px 24px rgba(5, 150, 105, 0.2);
+        }
+
+        .participant-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .participant-role {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .speaking-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: inline-block;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+
+        .discussion-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+            margin-bottom: 2rem;
+            border: 2px solid var(--border);
+        }
+
+        .message {
+            margin-bottom: 1.5rem;
+            padding: 1.2rem;
+            border-radius: 12px;
+            line-height: 1.6;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.ai {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid var(--primary);
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            border-left: 4px solid var(--secondary);
+        }
+
+        .message-author {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .message.user .message-author {
+            color: var(--secondary);
+        }
+
+        .message.system {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border-left: 4px solid #ef4444;
+        }
+
+        .message.system .message-author {
+            color: #991b1b;
+        }
+
+        .message-text {
+            color: var(--text-primary);
+            white-space: pre-wrap;
+        }
+
+        .input-section {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-section h4 {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .input-section textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            fontSize: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Lexend', sans-serif;
+            resize: vertical;
+            margin-bottom: 1rem;
+        }
+
+        .input-section textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+        }
+
+        .input-section textarea:disabled {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .loading-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+
+        .loading-indicator .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .redemittel-section {
+            background: var(--bg-main);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid var(--border);
+        }
+
+        .redemittel-section h3 {
+            font-family: 'Merriweather', serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .redemittel-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .redemittel-tab {
+            padding: 0.6rem 1.2rem;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .redemittel-tab:hover {
+            border-color: var(--primary);
+        }
+
+        .redemittel-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .redemittel-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .redemittel-content ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .redemittel-content li {
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .redemittel-content li:last-child {
+            border-bottom: none;
+        }
+
+        .feedback-section {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 2px solid var(--secondary);
+            margin-top: 2rem;
+        }
+
+        .feedback-section h3 {
+            font-family: 'Merriweather', serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        .feedback-item {
+            background: white;
+            padding: 1.2rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .feedback-item strong {
+            color: var(--secondary);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 2px solid #3b82f6;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-box h3 {
+            color: #1e40af;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .info-box ul {
+            color: #1e40af;
+            line-height: 1.8;
+            padding-left: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .setup-screen, .discussion-screen {
+                padding: 2rem;
+            }
+
+            .topic-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .participants {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const topics = [
+            { id: 1, title: "Lebensmittelverschwendung – Ursachen und Folgen" },
+            { id: 2, title: "Führerschein ab 16 – Vor- und Nachteile" },
+            { id: 3, title: "Studium: nur Bachelor oder auch Master?" },
+            { id: 4, title: "Alternde Gesellschaft – Ursachen und Folgen" },
+            { id: 5, title: "Smartphone-Sucht – Ursachen und Folgen" },
+            { id: 6, title: "Studieren an privaten und staatlichen Hochschulen" },
+            { id: 7, title: "Ständige Erreichbarkeit im Job – Vor- und Nachteile" },
+            { id: 8, title: "Online-Shopping – Vor- und Nachteile" },
+            { id: 9, title: "Nach dem Abi: studieren oder arbeiten?" },
+            { id: 10, title: "Jugendarbeitslosigkeit – Ursachen und Folgen" },
+            { id: 11, title: "Immobilien: mieten oder kaufen?" },
+            { id: 12, title: "Bioprodukte – Vor- und Nachteile" },
+            { id: 13, title: "Wahlrecht ab 16 – Vor- und Nachteile" },
+            { id: 14, title: "Tierversuche – Pro und Contra" },
+            { id: 15, title: "Fastfood-Verbot" },
+            { id: 16, title: "Nesthocker" },
+            { id: 17, title: "Wikipedia als Informationsquelle" },
+            { id: 18, title: "Rauchverbot an öffentlichen Plätzen" },
+            { id: 19, title: "Ab welchem Alter sollten Kinder Handys kriegen?" },
+            { id: 20, title: "Fremdsprachen lernen" },
+            { id: 21, title: "Computer als Geschenk für Kinder" },
+            { id: 22, title: "Waffen im Privathaushalt" },
+            { id: 23, title: "Sport als Pflicht" },
+            { id: 24, title: "Steuer auf zucker-, salz- und fetthaltige Lebensmittel" },
+            { id: 25, title: "Schönheitsoperationen" },
+            { id: 26, title: "Religionsunterricht – Pflicht oder Wahlfach?" },
+            { id: 27, title: "Ein guter Schulabschluss ist Schlüssel für Erfolg" },
+            { id: 28, title: "Familie oder Karriere" },
+            { id: 29, title: "Mehrgenerationenhaus" },
+            { id: 30, title: "Das Internet – Auswirkungen auf unser Leben" },
+            { id: 31, title: "Filme: Originalsprache oder synchronisiert?" },
+            { id: 32, title: "Marihuana legalisieren" },
+            { id: 33, title: "E-Books und Tablets als Ersatz für Bücher" },
+            { id: 34, title: "Sprache als Schlüssel zur Integration" },
+            { id: 35, title: "Fleisch essen oder vegetarisch leben" },
+            { id: 36, title: "Tourismussteuer in überfüllten Städten" },
+            { id: 37, title: "Regulierung von KI im Arbeitsmarkt" }
+        ];
+
+        const aiParticipants = [
+            { name: "Julia", role: "Studentin aus München", personality: "pragmatisch und faktenorientiert" },
+            { name: "Mehmet", role: "Student aus Istanbul", personality: "kritisch und hinterfragt viel" },
+            { name: "Sofia", role: "Studentin aus Madrid", personality: "vermittelnd und lösungsorientiert" }
+        ];
+
+        const redemittelCategories = {
+            "Wort ergreifen": [
+                "Ich würde gern direkt etwas dazu sagen: ...",
+                "Dazu würde ich gern sofort etwas sagen, wenn du erlaubst: ...",
+                "Lass mich dazu bitte gleich etwas sagen: ...",
+                "Ich würde hier noch gern ergänzen, was ich gelesen/gehört habe: ...",
+                "Ich möchte an dieser Stelle hinzufügen, dass ...",
+                "Diesen Punkt würde ich gern genauer beleuchten: ...",
+                "Ich würde gern noch einen anderen Punkt ansprechen: ..."
+            ],
+            "Standpunkt darlegen": [
+                "Ich bin absolut (nicht) der Meinung/Auffassung, dass ...",
+                "Meines Erachtens sollte man berücksichtigen, dass ...",
+                "Dabei sollte man nicht vergessen, dass ...",
+                "Vor diesem Hintergrund vertrete ich den Standpunkt, dass ...",
+                "Man sollte auf alle Fälle bedenken, dass ...",
+                "Ich bin der festen Überzeugung, dass ..., denn ...",
+                "Ich halte ... für besonders wichtig, weil ..."
+            ],
+            "Zustimmung": [
+                "Dein Argument leuchtet mir ein.",
+                "Das klingt wirklich einleuchtend/überzeugend.",
+                "Dem kann ich nur zustimmen, weil ...",
+                "Dem kann ich nur beipflichten. Ergänzend möchte ich sagen, dass ...",
+                "Das ist exakt meine Meinung.",
+                "Ich möchte deine Aussage noch untermauern: ..."
+            ],
+            "Einschränkung": [
+                "Mag ja sein, dass ..., aber ...",
+                "Deinem Argument kann ich nicht vorbehaltlos zustimmen, denn ...",
+                "Dem kann ich nur teilweise zustimmen, weil ...",
+                "Das trifft nur teilweise zu. Es kommt darauf an, ob ...",
+                "Einerseits stimme ich dir zu, aber andererseits sollte man nicht außer Betracht lassen, dass ..."
+            ],
+            "Einwände": [
+                "Das klingt zwar im ersten Moment überzeugend, aber ...",
+                "Du vertrittst die Meinung, dass ... Ich glaube aber, das muss man differenzierter sehen: ...",
+                "Man könnte hier einwenden, dass ...",
+                "Ich glaube nicht, dass man wirklich so argumentieren kann, denn ...",
+                "Du sagtest gerade, dass ..., da hätte ich aber eine Frage: ..."
+            ],
+            "Ablehnung": [
+                "Das kann ich überhaupt nicht nachvollziehen, weil ...",
+                "Dem kann ich überhaupt nicht zustimmen, weil ...",
+                "Das leuchtet mir überhaupt nicht ein. Ich finde vielmehr, dass ...",
+                "Diese Ansicht teile ich nicht, denn ...",
+                "Du sagst, dass ..., aber in Wirklichkeit ist es doch so, dass ..."
+            ]
+        };
+
+        function DiscussionTrainer() {
+            const [screen, setScreen] = useState('setup');
+            const [userName, setUserName] = useState('');
+            const [selectedTopic, setSelectedTopic] = useState(null);
+            const [messages, setMessages] = useState([]);
+            const [currentSpeaker, setCurrentSpeaker] = useState(null);
+            const [activeRedemittelTab, setActiveRedemittelTab] = useState('Wort ergreifen');
+            const [turnCount, setTurnCount] = useState(0);
+            const [feedback, setFeedback] = useState([]);
+            const [inputText, setInputText] = useState('');
+            const [isLoading, setIsLoading] = useState(false);
+            const [conversationHistory, setConversationHistory] = useState([]);
+            const [isRecording, setIsRecording] = useState(false);
+            const [useMicrophone, setUseMicrophone] = useState(true);
+            const [microphoneError, setMicrophoneError] = useState('');
+            const [speechSupported, setSpeechSupported] = useState(false);
+            const [isSpeaking, setIsSpeaking] = useState(false);
+            const [apiWorking, setApiWorking] = useState(true);
+            const [apiErrorCount, setApiErrorCount] = useState(0);
+
+            const discussionContentRef = useRef(null);
+            const recognitionRef = useRef(null);
+            const synthRef = useRef(window.speechSynthesis);
+
+            useEffect(() => {
+                if (discussionContentRef.current) {
+                    discussionContentRef.current.scrollTop = discussionContentRef.current.scrollHeight;
+                }
+            }, [messages]);
+
+            // Initialize Speech Recognition and TTS
+            useEffect(() => {
+                // Check if Speech Recognition is supported
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    setSpeechSupported(true);
+                    console.log('✓ Spracherkennung wird unterstützt');
+
+                    try {
+                        const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
+                        const recognition = new SpeechRecognition();
+                        recognition.continuous = false;
+                        recognition.interimResults = false;
+                        recognition.lang = 'de-DE';
+
+                        recognition.onresult = (event) => {
+                            const transcript = event.results[0][0].transcript;
+                            console.log('Erkannt:', transcript);
+                            setInputText(transcript);
+                            setIsRecording(false);
+                        };
+
+                        recognition.onerror = (event) => {
+                            console.error('Speech recognition error:', event.error);
+                            setIsRecording(false);
+                            
+                            let errorMessage = '';
+                            switch(event.error) {
+                                case 'not-allowed':
+                                case 'permission-denied':
+                                    errorMessage = '🎤 Mikrofon-Berechtigung verweigert. Bitte erlaube den Mikrofon-Zugriff.';
+                                    setUseMicrophone(false);
+                                    break;
+                                case 'no-speech':
+                                    errorMessage = 'Keine Sprache erkannt. Versuche es erneut.';
+                                    break;
+                                case 'network':
+                                    errorMessage = '⚠️ Netzwerkfehler. Die Spracherkennung benötigt Internet.';
+                                    break;
+                                default:
+                                    errorMessage = `Fehler: ${event.error}. Verwende das Textfeld.`;
+                                    setUseMicrophone(false);
+                            }
+                            setMicrophoneError(errorMessage);
+                        };
+
+                        recognition.onstart = () => {
+                            console.log('Spracherkennung gestartet');
+                            setMicrophoneError('');
+                        };
+
+                        recognition.onend = () => {
+                            console.log('Spracherkennung beendet');
+                            setIsRecording(false);
+                        };
+
+                        recognitionRef.current = recognition;
+                    } catch (error) {
+                        console.error('Fehler beim Initialisieren:', error);
+                        setMicrophoneError('Spracherkennung konnte nicht initialisiert werden.');
+                        setUseMicrophone(false);
+                    }
+                } else {
+                    setSpeechSupported(false);
+                    setMicrophoneError('Spracherkennung wird nicht unterstützt. Bitte Chrome oder Edge verwenden.');
+                    setUseMicrophone(false);
+                }
+
+                // Load voices for TTS
+                const loadVoices = () => {
+                    const voices = synthRef.current.getVoices();
+                    if (voices.length > 0) {
+                        console.log('Verfügbare deutsche Stimmen:', 
+                            voices.filter(v => v.lang.startsWith('de')).map(v => v.name));
+                    }
+                };
+
+                loadVoices();
+                if (synthRef.current.onvoiceschanged !== undefined) {
+                    synthRef.current.onvoiceschanged = loadVoices;
+                }
+            }, []);
+
+            const getVoiceForSpeaker = (speaker) => {
+                const voices = synthRef.current.getVoices();
+                
+                // Filter für deutsche Stimmen, exclude low-quality ones
+                const germanVoices = voices.filter(voice => 
+                    voice.lang.startsWith('de') && 
+                    !voice.name.includes('Compact') &&
+                    !voice.name.includes('eSpeak')
+                );
+                
+                console.log('Verfügbare deutsche Stimmen:', germanVoices.map(v => v.name));
+                
+                // Prioritize high-quality voices
+                const googleVoices = germanVoices.filter(v => v.name.includes('Google'));
+                const microsoftVoices = germanVoices.filter(v => v.name.includes('Microsoft') || v.name.includes('Hedda') || v.name.includes('Katja'));
+                const appleVoices = germanVoices.filter(v => 
+                    v.name.includes('Anna') || 
+                    v.name.includes('Helena') || 
+                    v.name.includes('Martin') ||
+                    v.name.includes('Petra') ||
+                    v.name.includes('Markus')
+                );
+                
+                // Combined quality voices in priority order
+                const qualityVoices = [...googleVoices, ...microsoftVoices, ...appleVoices];
+                
+                if (qualityVoices.length === 0) {
+                    console.warn('Keine hochwertigen Stimmen gefunden, verwende Fallback');
+                    return germanVoices[0] || voices.find(v => v.lang === 'de-DE') || voices[0];
+                }
+                
+                let selectedVoice;
+                
+                // Assign different voices to participants
+                if (speaker === 'Julia') {
+                    // Female voice for Julia
+                    selectedVoice = qualityVoices.find(v => 
+                        v.name.toLowerCase().includes('female') ||
+                        v.name.includes('Anna') || 
+                        v.name.includes('Petra') ||
+                        v.name.includes('Vicki')
+                    ) || qualityVoices.find(v => v.name.includes('Google')) || qualityVoices[0];
+                } else if (speaker === 'Mehmet') {
+                    // Male voice for Mehmet
+                    selectedVoice = qualityVoices.find(v => 
+                        v.name.toLowerCase().includes('male') ||
+                        v.name.includes('Martin') || 
+                        v.name.includes('Hans') ||
+                        v.name.includes('Markus')
+                    ) || qualityVoices[1] || qualityVoices[0];
+                } else if (speaker === 'Sofia') {
+                    // Different female voice for Sofia
+                    selectedVoice = qualityVoices.find(v => 
+                        v.name.includes('Helena') ||
+                        v.name.includes('Hedda') ||
+                        v.name.includes('Katja')
+                    ) || qualityVoices.find(v => 
+                        (v.name.toLowerCase().includes('female') || v.name.includes('Google')) && 
+                        !v.name.includes('Anna')
+                    ) || qualityVoices[2] || qualityVoices[0];
+                }
+                
+                console.log(`${speaker} wird sprechen mit: ${selectedVoice?.name || 'Keine Stimme gefunden'}`);
+                return selectedVoice || germanVoices[0] || voices[0];
+            };
+
+            const speakText = (text, speaker) => {
+                // Don't speak system error messages
+                if (speaker === 'System') {
+                    console.log('System-Nachricht wird nicht vorgelesen');
+                    setCurrentSpeaker(userName);
+                    return;
+                }
+
+                // Cancel any ongoing speech
+                if (synthRef.current.speaking) {
+                    synthRef.current.cancel();
+                }
+
+                setIsSpeaking(true);
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'de-DE';
+                
+                // Slower and more natural speech
+                utterance.rate = 0.85;  // Langsamer für bessere Verständlichkeit
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+
+                const selectedVoice = getVoiceForSpeaker(speaker);
+                if (selectedVoice) {
+                    utterance.voice = selectedVoice;
+                }
+
+                utterance.onend = () => {
+                    setIsSpeaking(false);
+                    setCurrentSpeaker(userName);
+                };
+
+                utterance.onerror = (event) => {
+                    console.error('Speech synthesis error:', event);
+                    setIsSpeaking(false);
+                    setCurrentSpeaker(userName);
+                };
+
+                // Small delay to ensure voice is loaded
+                setTimeout(() => {
+                    synthRef.current.speak(utterance);
+                }, 100);
+            };
+
+            const startRecording = () => {
+                if (!recognitionRef.current) {
+                    setMicrophoneError('Spracherkennung nicht verfügbar. Bitte verwende das Textfeld.');
+                    setUseMicrophone(false);
+                    return;
+                }
+
+                if (isRecording) return;
+
+                try {
+                    setIsRecording(true);
+                    setMicrophoneError('');
+                    recognitionRef.current.start();
+                    console.log('Aufnahme gestartet');
+                } catch (error) {
+                    console.error('Fehler beim Starten:', error);
+                    setMicrophoneError('Fehler beim Starten des Mikrofons.');
+                    setIsRecording(false);
+                    setUseMicrophone(false);
+                }
+            };
+
+            const stopRecording = () => {
+                if (recognitionRef.current && isRecording) {
+                    try {
+                        recognitionRef.current.stop();
+                    } catch (error) {
+                        console.error('Fehler beim Stoppen:', error);
+                    }
+                }
+            };
+
+            const stopSpeaking = () => {
+                if (synthRef.current.speaking) {
+                    synthRef.current.cancel();
+                    setIsSpeaking(false);
+                    setCurrentSpeaker(userName);
+                }
+            };
+
+            const startDiscussion = () => {
+                if (!userName || !selectedTopic) return;
+
+                setScreen('discussion');
+                setTurnCount(0);
+                setMessages([]);
+                setFeedback([]);
+                setConversationHistory([]);
+
+                setTimeout(() => {
+                    generateAIResponse(null, true);
+                }, 500);
+            };
+
+            const callClaudeAPI = async (userMessage, isFirstMessage = false) => {
+                const currentParticipant = aiParticipants[turnCount % 3];
+                
+                const systemPrompt = `Du bist ${currentParticipant.name}, ${currentParticipant.role}. 
+Du bist ${currentParticipant.personality}.
+
+WICHTIG: Du nimmst an einer MÜNDLICHEN C1-Diskussion auf Deutsch teil zum Thema: "${selectedTopic.title}".
+
+Die Diskussion findet unter Studenten statt - ihr duzt euch alle und redet ganz normal wie im echten Gespräch.
+
+Deine Antworten müssen:
+- Wie gesprochene Sprache klingen (nicht wie geschriebener Text!)
+- 2-4 Sätze lang sein (nicht länger - es ist ein Gespräch!)
+- Natürlich und lebendig sein (mit Füllwörtern wie "also", "na ja", "irgendwie" wenn passend)
+- Relevante, konkrete Argumente bringen
+- Manchmal zustimmen, manchmal widersprechen - sei authentisch!
+- C1-Redemittel einbauen: "Meines Erachtens...", "Dem kann ich nur teilweise zustimmen...", "Mag ja sein, dass..., aber..."
+- Konkrete Beispiele aus dem echten Leben nennen
+
+SPRICH wie ein echter Student in einer Diskussion - lebendig, authentisch, mit persönlicher Meinung!
+
+Antworte NUR mit deinem Diskussionsbeitrag - keine Beschreibungen, keine Meta-Kommentare.`;
+
+                let messageContent = '';
+                if (isFirstMessage) {
+                    messageContent = `Beginne die Diskussion. Begrüße ${userName} ganz kurz und natürlich (1 Satz) und stelle dann direkt eine interessante Frage zum Thema, die zum Diskutieren einlädt. Sei neugierig und freundlich.`;
+                } else {
+                    messageContent = `${userName} hat gesagt: "${userMessage}"\n\nReagiere darauf natürlich und authentisch - als würdest du in einem echten Gespräch antworten. Bringe deine eigene Perspektive ein.`;
+                }
+
+                try {
+                    console.log('🤖 Rufe Claude API auf...');
+                    console.log('Sprecher:', currentParticipant.name);
+                    
+                    const response = await fetch("https://api.anthropic.com/v1/messages", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            model: "claude-sonnet-4-20250514",
+                            max_tokens: 300,
+                            system: systemPrompt,
+                            messages: [
+                                { role: "user", content: messageContent }
+                            ]
+                        })
+                    });
+
+                    console.log('📡 API Response Status:', response.status);
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        console.error('❌ API Error:', response.status, errorText);
+                        throw new Error(`API-Fehler ${response.status}: ${errorText}`);
+                    }
+
+                    const data = await response.json();
+                    console.log('✅ API Response erhalten:', data);
+                    
+                    if (data.content && data.content[0] && data.content[0].text) {
+                        const aiResponse = data.content[0].text;
+                        console.log(`💬 ${currentParticipant.name} sagt:`, aiResponse);
+                        setApiWorking(true);
+                        setApiErrorCount(0);
+                        return aiResponse;
+                    } else {
+                        console.error('❌ Unerwartetes Response-Format:', data);
+                        throw new Error('Unerwartetes Response-Format');
+                    }
+                } catch (error) {
+                    console.error("❌ FEHLER beim API-Aufruf:", error);
+                    console.error("Details:", error.message);
+                    setApiWorking(false);
+                    setApiErrorCount(prev => prev + 1);
+                    
+                    // Zeige klare Fehlermeldung
+                    throw new Error(`Verbindung zur KI fehlgeschlagen: ${error.message}`);
+                }
+            };
+
+            const generateAIResponse = async (userText, isFirstMessage = false) => {
+                setIsLoading(true);
+                setCurrentSpeaker(null);
+
+                try {
+                    const aiResponse = await callClaudeAPI(userText, isFirstMessage);
+                    
+                    const speaker = aiParticipants[turnCount % 3];
+                    const newMessage = { author: speaker.name, text: aiResponse, type: 'ai' };
+                    setMessages(prev => [...prev, newMessage]);
+                    
+                    setTurnCount(prev => prev + 1);
+                    setIsLoading(false);
+                    
+                    // Speak the AI response
+                    setTimeout(() => {
+                        speakText(aiResponse, speaker.name);
+                    }, 500);
+                } catch (error) {
+                    console.error('Fehler beim Generieren der KI-Antwort:', error);
+                    setIsLoading(false);
+                    
+                    // Zeige Fehlermeldung als System-Nachricht
+                    const errorMessage = {
+                        author: 'System',
+                        text: `⚠️ Verbindungsfehler: Die KI-Antwort konnte nicht abgerufen werden. Bitte überprüfe deine Internetverbindung und versuche es erneut.\n\nFehlerdetails: ${error.message}`,
+                        type: 'ai'
+                    };
+                    setMessages(prev => [...prev, errorMessage]);
+                    
+                    // User kann weiter diskutieren
+                    setTimeout(() => {
+                        setCurrentSpeaker(userName);
+                    }, 1000);
+                }
+            };
+
+            const handleSubmit = async () => {
+                if (!inputText.trim() || isLoading) return;
+
+                const userMessage = inputText.trim();
+                const newMessage = { author: userName, text: userMessage, type: 'user' };
+                setMessages(prev => [...prev, newMessage]);
+                setInputText('');
+                setCurrentSpeaker(null);
+
+                // Generate feedback
+                generateFeedback(userMessage);
+
+                // Get AI response
+                await generateAIResponse(userMessage, false);
+            };
+
+            const generateFeedback = (text) => {
+                const newFeedback = [];
+
+                // Check for Redemittel usage
+                const usedRedemittel = [];
+                Object.entries(redemittelCategories).forEach(([category, phrases]) => {
+                    phrases.forEach(phrase => {
+                        const key = phrase.split(':')[0].split('...')[0].trim().toLowerCase();
+                        if (text.toLowerCase().includes(key.substring(0, 15))) {
+                            usedRedemittel.push(category);
+                        }
+                    });
+                });
+
+                if (usedRedemittel.length > 0) {
+                    newFeedback.push({
+                        type: 'positive',
+                        text: `Sehr gut! Du hast Redemittel aus "${usedRedemittel[0]}" verwendet.`
+                    });
+                }
+
+                // Check sentence complexity
+                const wordCount = text.split(' ').length;
+                if (wordCount > 20) {
+                    newFeedback.push({
+                        type: 'positive',
+                        text: 'Toll! Du verwendest komplexe Satzstrukturen auf C1-Niveau.'
+                    });
+                }
+
+                // Add recommendations
+                if (turnCount > 2 && turnCount % 3 === 0) {
+                    const tips = [
+                        'Versuche, Gegenargumente mit "Die andere Seite führt dagegen ins Feld, dass..." einzubringen.',
+                        'Du könntest deine Position mit "Vor diesem Hintergrund vertrete ich den Standpunkt, dass..." stärken.',
+                        'Denke daran, Einschränkungen zu formulieren: "Mag ja sein, dass..., aber..."'
+                    ];
+                    newFeedback.push({
+                        type: 'recommendation',
+                        text: tips[Math.floor(Math.random() * tips.length)]
+                    });
+                }
+
+                if (newFeedback.length > 0) {
+                    setFeedback(prev => [...prev, ...newFeedback]);
+                }
+            };
+
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSubmit();
+                }
+            };
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>C1 Diskussionstrainer</h1>
+                        <div className="ai-badge">🤖 KI-gestützt mit Claude</div>
+                        <p>Übe echte Diskussionen mit intelligenten KI-Gesprächspartnern</p>
+                    </div>
+
+                    {screen === 'setup' && (
+                        <div className="setup-screen">
+                            <div className="info-box">
+                                <h3>🤖 Echte KI-gestützte mündliche Diskussionen</h3>
+                                <p style={{ marginBottom: '1rem', lineHeight: '1.6' }}>
+                                    Diese App nutzt <strong>Claude AI</strong> für natürliche, intelligente Diskussionen auf C1-Niveau. Die KI-Teilnehmer reagieren authentisch und individuell auf deine Argumente.
+                                </p>
+                                <h4 style={{ marginTop: '1.5rem', marginBottom: '0.8rem', fontSize: '1.1rem' }}>✨ Features:</h4>
+                                <ul>
+                                    <li><strong>🎤 Mündliche Kommunikation:</strong> Sprich ins Mikrofon, höre die KI-Antworten</li>
+                                    <li><strong>🧠 Echte KI-Intelligenz:</strong> Keine vorprogrammierten Antworten - jede Diskussion ist einzigartig</li>
+                                    <li><strong>👥 3 KI-Persönlichkeiten:</strong> Julia (pragmatisch), Mehmet (kritisch), Sofia (vermittelnd)</li>
+                                    <li><strong>🔊 Natürliche Stimmen:</strong> Verschiedene deutsche Stimmen für jede Person</li>
+                                    <li><strong>📝 Flexibel:</strong> Mikrofon oder Tastatur - du entscheidest</li>
+                                    <li><strong>✨ Feedback:</strong> Automatische Tipps zu deinen Redemitteln</li>
+                                </ul>
+                                <h4 style={{ marginTop: '1.5rem', marginBottom: '0.8rem', fontSize: '1.1rem' }}>⚙️ Technische Anforderungen:</h4>
+                                <ul style={{ fontSize: '0.9rem' }}>
+                                    <li><strong>Browser:</strong> Chrome oder Edge (für optimale Spracherkennung)</li>
+                                    <li><strong>Internet:</strong> Stabile Verbindung erforderlich für KI und Spracherkennung</li>
+                                    <li><strong>Platform:</strong> Funktioniert am besten in claude.ai</li>
+                                    <li><strong>Mikrofon:</strong> Zugriff erlauben für Spracheingabe</li>
+                                </ul>
+                                <div style={{
+                                    marginTop: '1rem',
+                                    padding: '0.8rem',
+                                    background: '#fff',
+                                    borderRadius: '8px',
+                                    fontSize: '0.85rem',
+                                    borderLeft: '4px solid #3b82f6'
+                                }}>
+                                    <strong>💡 Debug-Tipp:</strong> Öffne die Browser-Konsole (F12), um zu sehen, ob die KI-Aufrufe funktionieren.
+                                </div>
+                            </div>
+
+                            <div className="name-input-section">
+                                <h2>Wie heißt du?</h2>
+                                <input
+                                    type="text"
+                                    placeholder="Dein Name"
+                                    value={userName}
+                                    onChange={(e) => setUserName(e.target.value)}
+                                />
+                            </div>
+
+                            <div className="topic-selector">
+                                <h2>Wähle ein Diskussionsthema</h2>
+                                <div className="topic-grid">
+                                    {topics.map(topic => (
+                                        <div
+                                            key={topic.id}
+                                            className={`topic-card ${selectedTopic?.id === topic.id ? 'selected' : ''}`}
+                                            onClick={() => setSelectedTopic(topic)}
+                                        >
+                                            <div className="topic-number">Thema {topic.id}</div>
+                                            <div className="topic-title">{topic.title}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="start-btn-container">
+                                <button
+                                    className="btn btn-primary"
+                                    onClick={startDiscussion}
+                                    disabled={!userName || !selectedTopic}
+                                >
+                                    Diskussion starten
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {screen === 'discussion' && (
+                        <div className="discussion-screen">
+                            <div className="discussion-header">
+                                <h2>{selectedTopic?.title}</h2>
+                                {!apiWorking && apiErrorCount > 0 && (
+                                    <div style={{
+                                        background: 'linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)',
+                                        border: '2px solid #ef4444',
+                                        borderRadius: '12px',
+                                        padding: '1rem',
+                                        marginTop: '1rem',
+                                        fontSize: '0.95rem',
+                                        color: '#991b1b'
+                                    }}>
+                                        <strong>⚠️ KI-Verbindung unterbrochen</strong>
+                                        <p style={{ marginTop: '0.5rem', fontSize: '0.9rem' }}>
+                                            Die Verbindung zur Claude KI funktioniert nicht. Mögliche Ursachen:
+                                        </p>
+                                        <ul style={{ marginTop: '0.5rem', marginLeft: '1.5rem', fontSize: '0.85rem' }}>
+                                            <li>Keine Internetverbindung</li>
+                                            <li>Die App wird nicht in claude.ai ausgeführt</li>
+                                            <li>Browser blockiert API-Aufrufe (CORS)</li>
+                                        </ul>
+                                        <p style={{ marginTop: '0.5rem', fontSize: '0.85rem', fontStyle: 'italic' }}>
+                                            💡 Tipp: Öffne die Browser-Konsole (F12) für Details.
+                                        </p>
+                                    </div>
+                                )}
+                                {apiWorking && turnCount > 0 && (
+                                    <div style={{
+                                        background: 'linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)',
+                                        border: '2px solid #22c55e',
+                                        borderRadius: '12px',
+                                        padding: '0.8rem',
+                                        marginTop: '1rem',
+                                        fontSize: '0.9rem',
+                                        color: '#166534',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '0.5rem'
+                                    }}>
+                                        <span style={{ fontSize: '1.2rem' }}>✅</span>
+                                        <strong>Claude KI aktiv - Echte intelligente Diskussionen!</strong>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="participants">
+                                <div className={`participant user ${currentSpeaker === userName ? 'active' : ''}`}>
+                                    <div className="participant-name">
+                                        {currentSpeaker === userName && <span className="speaking-indicator"></span>}
+                                        {userName}
+                                    </div>
+                                    <div className="participant-role">Du</div>
+                                </div>
+                                {aiParticipants.map(participant => (
+                                    <div
+                                        key={participant.name}
+                                        className={`participant ${isLoading && turnCount % 3 === aiParticipants.indexOf(participant) ? 'active' : ''}`}
+                                    >
+                                        <div className="participant-name">
+                                            {isLoading && turnCount % 3 === aiParticipants.indexOf(participant) && <span className="speaking-indicator"></span>}
+                                            {participant.name}
+                                        </div>
+                                        <div className="participant-role">{participant.role}</div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="discussion-content" ref={discussionContentRef}>
+                                {messages.map((msg, idx) => (
+                                    <div key={idx} className={`message ${msg.author === 'System' ? 'system' : msg.type}`}>
+                                        <div className="message-author">{msg.author}</div>
+                                        <div className="message-text">{msg.text}</div>
+                                    </div>
+                                ))}
+                                {isLoading && (
+                                    <div className="loading-indicator">
+                                        <div className="spinner"></div>
+                                        <span>{aiParticipants[turnCount % 3].name} überlegt...</span>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="input-section">
+                                <h4>✍️ Deine Antwort:</h4>
+                                
+                                {microphoneError && (
+                                    <div style={{
+                                        background: 'linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)',
+                                        border: '2px solid #ef4444',
+                                        borderRadius: '8px',
+                                        padding: '0.8rem',
+                                        marginBottom: '1rem',
+                                        color: '#991b1b',
+                                        fontSize: '0.9rem',
+                                        fontWeight: '600'
+                                    }}>
+                                        {microphoneError}
+                                    </div>
+                                )}
+
+                                {currentSpeaker === userName && !isRecording && !isSpeaking && (
+                                    <div style={{
+                                        background: 'linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)',
+                                        border: '2px solid var(--secondary)',
+                                        borderRadius: '8px',
+                                        padding: '0.8rem',
+                                        marginBottom: '1rem',
+                                        color: '#065f46',
+                                        fontWeight: '600',
+                                        textAlign: 'center'
+                                    }}>
+                                        🎤 Du bist dran! {useMicrophone ? 'Klicke auf das Mikrofon und sprich.' : 'Schreibe deine Antwort.'}
+                                    </div>
+                                )}
+
+                                {isSpeaking && (
+                                    <div style={{
+                                        background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
+                                        border: '2px solid var(--primary)',
+                                        borderRadius: '8px',
+                                        padding: '0.8rem',
+                                        marginBottom: '1rem',
+                                        color: '#92400e',
+                                        fontWeight: '600',
+                                        textAlign: 'center',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: '0.5rem'
+                                    }}>
+                                        <span className="speaking-indicator"></span>
+                                        {aiParticipants[(turnCount - 1) % 3].name} spricht...
+                                        <button
+                                            onClick={stopSpeaking}
+                                            style={{
+                                                padding: '0.3rem 0.8rem',
+                                                background: '#dc2626',
+                                                color: 'white',
+                                                border: 'none',
+                                                borderRadius: '6px',
+                                                cursor: 'pointer',
+                                                fontSize: '0.85rem',
+                                                marginLeft: '0.5rem'
+                                            }}
+                                        >
+                                            Stoppen
+                                        </button>
+                                    </div>
+                                )}
+
+                                {useMicrophone && speechSupported && (
+                                    <div style={{
+                                        display: 'flex',
+                                        gap: '1rem',
+                                        marginBottom: '1rem',
+                                        justifyContent: 'center'
+                                    }}>
+                                        <button
+                                            onClick={isRecording ? stopRecording : startRecording}
+                                            disabled={isLoading || currentSpeaker !== userName || isSpeaking}
+                                            style={{
+                                                width: '80px',
+                                                height: '80px',
+                                                borderRadius: '50%',
+                                                border: 'none',
+                                                cursor: 'pointer',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                fontSize: '2rem',
+                                                transition: 'all 0.3s ease',
+                                                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.1)',
+                                                background: isRecording ? '#dc2626' : 'var(--secondary)',
+                                                color: 'white',
+                                                animation: isRecording ? 'pulse 1.5s ease-in-out infinite' : 'none'
+                                            }}
+                                            title={isRecording ? "Aufnahme stoppen" : "Sprechen"}
+                                        >
+                                            {isRecording ? '⏹️' : '🎤'}
+                                        </button>
+                                        <button
+                                            onClick={() => {
+                                                setUseMicrophone(!useMicrophone);
+                                                setMicrophoneError('');
+                                            }}
+                                            style={{
+                                                padding: '0.8rem 1.5rem',
+                                                background: '#6b7280',
+                                                color: 'white',
+                                                border: 'none',
+                                                borderRadius: '12px',
+                                                cursor: 'pointer',
+                                                fontWeight: '600',
+                                                fontSize: '0.9rem',
+                                                alignSelf: 'center'
+                                            }}
+                                        >
+                                            Zu Text wechseln
+                                        </button>
+                                    </div>
+                                )}
+
+                                {(!useMicrophone || !speechSupported) && (
+                                    <div style={{ marginBottom: '1rem', textAlign: 'center' }}>
+                                        {speechSupported && (
+                                            <button
+                                                onClick={() => {
+                                                    setUseMicrophone(true);
+                                                    setMicrophoneError('');
+                                                }}
+                                                style={{
+                                                    padding: '0.8rem 1.5rem',
+                                                    background: 'var(--secondary)',
+                                                    color: 'white',
+                                                    border: 'none',
+                                                    borderRadius: '12px',
+                                                    cursor: 'pointer',
+                                                    fontWeight: '600',
+                                                    fontSize: '0.9rem'
+                                                }}
+                                            >
+                                                Zu Mikrofon wechseln
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+
+                                <textarea
+                                    value={inputText}
+                                    onChange={(e) => setInputText(e.target.value)}
+                                    onKeyPress={handleKeyPress}
+                                    placeholder={isRecording ? "Spreche jetzt..." : "Schreibe hier deine Antwort oder nutze das Mikrofon..."}
+                                    disabled={isLoading || currentSpeaker !== userName || isSpeaking}
+                                />
+                                <button
+                                    onClick={handleSubmit}
+                                    disabled={!inputText.trim() || isLoading || currentSpeaker !== userName || isSpeaking}
+                                    className="btn btn-primary"
+                                    style={{ width: '100%' }}
+                                >
+                                    {isLoading ? 'KI antwortet...' : 'Antwort senden'}
+                                </button>
+                            </div>
+
+                            <div className="redemittel-section">
+                                <h3>📚 Redemittel</h3>
+                                <div className="redemittel-tabs">
+                                    {Object.keys(redemittelCategories).map(category => (
+                                        <div
+                                            key={category}
+                                            className={`redemittel-tab ${activeRedemittelTab === category ? 'active' : ''}`}
+                                            onClick={() => setActiveRedemittelTab(category)}
+                                        >
+                                            {category}
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="redemittel-content">
+                                    <ul>
+                                        {redemittelCategories[activeRedemittelTab].map((phrase, idx) => (
+                                            <li key={idx}>{phrase}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            </div>
+
+                            {feedback.length > 0 && (
+                                <div className="feedback-section">
+                                    <h3>✨ Dein Feedback</h3>
+                                    {feedback.slice(-3).map((item, idx) => (
+                                        <div key={idx} className="feedback-item">
+                                            <strong>{item.type === 'positive' ? '👍 Super:' : '💡 Tipp:'}</strong> {item.text}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<DiscussionTrainer />, document.getElementById('root'));
+    </script>
+</body>
+</html>
